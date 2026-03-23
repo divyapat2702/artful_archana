@@ -1,0 +1,99 @@
+{
+  "entities": {
+    "registration": {
+      "title": "Student Registration",
+      "description": "Details of students registering for art classes",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Full name of the student" },
+        "mobile": { "type": "string", "description": "Mobile number" },
+        "email": { "type": "string", "description": "Email ID" },
+        "address": { "type": "string", "description": "Residential address" },
+        "sex": { "type": "string", "enum": ["Male", "Female", "Other"] },
+        "age": { "type": "number", "description": "Age of the student" },
+        "classes": { "type": "array", "items": { "type": "string" }, "description": "List of classes registered for" },
+        "contacted": { "type": "boolean", "description": "Whether the admin has contacted the student" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "mobile", "email", "classes"]
+    },
+    "course": {
+      "title": "Art Course",
+      "description": "Details of available art courses",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "categories": { "type": "array", "items": { "type": "string" } },
+        "price": { "type": "string" },
+        "duration": { "type": "string" },
+        "imageUrl": { "type": "string" }
+      },
+      "required": ["name", "description", "categories"]
+    },
+    "galleryItem": {
+      "title": "Gallery Artwork",
+      "description": "Student artwork images for the gallery",
+      "type": "object",
+      "properties": {
+        "imageUrl": { "type": "string" },
+        "caption": { "type": "string" },
+        "category": { "type": "string" },
+        "uploadedAt": { "type": "string", "format": "date-time" },
+        "showInGallery": { "type": "boolean" },
+        "showInHero": { "type": "boolean" }
+      },
+      "required": ["imageUrl"]
+    },
+    "admin": {
+      "title": "Admin User",
+      "description": "Users with administrative access",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string" },
+        "role": { "type": "string", "enum": ["admin"] },
+        "addedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "role"]
+    },
+    "siteConfig": {
+      "title": "Site Configuration",
+      "description": "Global settings for the landing page",
+      "type": "object",
+      "properties": {
+        "className": { "type": "string" },
+        "heroImages": { "type": "array", "items": { "type": "string" } },
+        "landingDescription": { "type": "string" },
+        "facebookLink": { "type": "string" },
+        "instagramLink": { "type": "string" },
+        "whatsappLink": { "type": "string" },
+        "youtubeLink": { "type": "string" },
+        "address": { "type": "string" },
+        "telegramBotToken": { "type": "string" },
+        "telegramChatId": { "type": "string" }
+      }
+    }
+  },
+  "firestore": {
+    "/registrations/{registrationId}": {
+      "schema": "registration",
+      "description": "Collection of student registrations"
+    },
+    "/courses/{courseId}": {
+      "schema": "course",
+      "description": "Collection of available courses"
+    },
+    "/gallery/{itemId}": {
+      "schema": "galleryItem",
+      "description": "Collection of gallery artworks"
+    },
+    "/config/main": {
+      "schema": "siteConfig",
+      "description": "Main site configuration document"
+    },
+    "/admins/{email}": {
+      "schema": "admin",
+      "description": "Collection of admin users indexed by email"
+    }
+  }
+}

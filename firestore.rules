@@ -1,0 +1,92 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: registrations
+    // Fields: name, mobile, email, address, sex, age, classes, contacted, createdAt
+    //
+    // Collection: courses
+    // Fields: name, description, categories, price, duration, imageUrl
+    //
+    // Collection: gallery
+    // Fields: imageUrl, caption, category, uploadedAt
+    //
+    // Collection: config
+    // Document: main
+    // Fields: className, heroImages, landingDescription, facebookLink, instagramLink, whatsappLink, youtubeLink, address
+    //
+    // ===============================================================
+
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && 
+             "email" in request.auth.token && 
+             (
+               request.auth.token.email == "divya.pathak2702@gmail.com" ||
+               exists(/databases/$(database)/documents/admins/$(request.auth.token.email))
+             );
+    }
+
+    function isValidAdmin(data) {
+      return data.email is string && 
+             data.role == "admin";
+    }
+
+    // Rules
+    match /admins/{email} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    function isValidRegistration(data) {
+      return data.name is string && data.name.size() > 0 && data.name.size() < 500 &&
+             data.mobile is string && data.mobile.size() >= 8 && data.mobile.size() <= 20 &&
+             data.email is string &&
+             data.classes is list && data.classes.size() > 0;
+    }
+
+    function isValidCourse(data) {
+      return data.name is string && data.name.size() > 0 &&
+             data.description is string &&
+             data.categories is list;
+    }
+
+    function isValidGalleryItem(data) {
+      return data.imageUrl is string;
+    }
+
+    // Rules
+    match /registrations/{registrationId} {
+      allow read: if isAdmin();
+      allow create: if isValidRegistration(request.resource.data);
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    match /courses/{courseId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /gallery/{itemId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /config/main {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+    
+    match /users/{userId} {
+      allow read, write: if request.auth.uid == userId;
+    }
+  }
+}
